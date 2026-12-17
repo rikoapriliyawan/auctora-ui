@@ -29,8 +29,18 @@
 
 <div class="kartu">
   <h2 style="margin-top:0;font-size:18px">Pembayaran</h2>
-  @if(! $pembayaran)
+  @if(!empty($pembayaran['rekening']))<p>Rekening tujuan: {{ $pembayaran['rekening']['nama_bank'] }} — {{ $pembayaran['rekening']['nomor_rekening'] }} ({{ $pembayaran['rekening']['atas_nama'] }})</p>@endif
+  <p>Status pesanan: {{ str_replace('_',' ',$pesanan['status'] ?? 'POS') }}</p>
+  @if(in_array($pesanan['status'] ?? null,['dibatalkan','kedaluwarsa']))
+    <p>Pesanan tidak aktif. Pembayaran tidak diperbolehkan.</p>
+  @elseif(! $pembayaran)
     <p class="redup">Belum ada pembayaran untuk pesanan ini.</p>
+    @if(($pesanan['status'] ?? null)==='menunggu_pembayaran')
+      @if(count($bank ?? []))<form method="post" action="/transaksi/{{ $pesanan['id'] }}/transfer">@csrf<label>Rekening tujuan<select name="rekening_id" required>@foreach($bank as $b)<option value="{{ $b['id'] }}">{{ $b['nama_bank'] }} — {{ $b['atas_nama'] }}</option>@endforeach</select></label><button>Buat instruksi transfer</button></form>
+      @else<p><a href="/admin/rekening-bank">Tambahkan rekening aktif terlebih dahulu.</a></p>@endif
+    @endif
+  @elseif($pembayaran['status'] === 'dibatalkan')
+    <p>Pembayaran dibatalkan.</p>
   @elseif($pembayaran['status'] === 'dikonfirmasi')
     <p><span class="badge hijau">Dikonfirmasi</span>
       @if($pembayaran['dikonfirmasi_pada'])
@@ -51,6 +61,12 @@
         <input name="catatan" maxlength="255" value="{{ old('catatan') }}">
       </label>
       <button type="submit">Konfirmasi pembayaran</button>
+    </form>
+  @endif
+  @if(in_array($pesanan['status'] ?? null,['menunggu_pembayaran','dibatalkan'],true) && ($pembayaran['status'] ?? null)!=='dikonfirmasi')
+    <hr><form method="post" action="/transaksi/{{ $pesanan['id'] }}/batal" onsubmit="return confirm('Pastikan dana belum diterima. Batalkan dan lepaskan stok?')">@csrf
+      <label><input style="display:inline;width:auto" type="checkbox" name="dana_belum_masuk" value="1" required> Saya sudah memastikan dana belum diterima.</label>
+      <button type="submit" class="kecil">{{ ($pesanan['status'] ?? null)==='dibatalkan'?'Ulangi pengembalian stok':'Batalkan pesanan online' }}</button>
     </form>
   @endif
 </div>

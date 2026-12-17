@@ -14,7 +14,7 @@ class ApiClient
     public function panggil(string $layanan, string $metode, string $path, array $data = [], bool $perluToken = true): array
     {
         $url = rtrim(config("auctora.layanan.{$layanan}"), '/').$path;
-        $http = Http::acceptJson()->timeout(8);
+        $http = Http::acceptJson()->timeout($layanan === 'pembayaran' && str_ends_with($path, '/batal') ? 40 : 8);
 
         if ($perluToken && session('token')) {
             $http = $http->withToken(session('token'));

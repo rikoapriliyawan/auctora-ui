@@ -48,6 +48,7 @@ button.kecil{padding:6px 12px;font-size:13px;background:#4b5468}
     <a href="{{ route('pos.baru') }}" class="{{ request()->routeIs('pos.*') ? 'aktif' : '' }}">Pesanan Baru</a>
     @if(session('pengguna.role') === 'pemilik')
       <a href="{{ route('transaksi.index') }}" class="{{ request()->routeIs('transaksi.*') ? 'aktif' : '' }}">Buku Transaksi</a>
+      <a href="/admin/rekening-bank">Rekening Bank</a>
       <a href="{{ route('stok.index') }}" class="{{ request()->routeIs('stok.*') ? 'aktif' : '' }}">Kelola Stok</a>
     @endif
   </nav>
