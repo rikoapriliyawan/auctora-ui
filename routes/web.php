@@ -32,3 +32,5 @@ Route::middleware('masuk:pemilik')->group(function () {
     Route::get('/stok', [StokController::class, 'index'])->name('stok.index');
     Route::post('/stok/{id}', [StokController::class, 'update'])->whereUuid('id')->name('stok.update');
 });
+
+require __DIR__.'/toko.php';
