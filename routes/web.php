@@ -13,7 +13,7 @@ Route::get('/', function () {
         return redirect()->route('login');
     }
 
-    return redirect()->route($pengguna['role'] === 'pemilik' ? 'transaksi.index' : 'pos.baru');
+    return redirect()->route($pengguna['role'] === 'pemilik' ? 'admin.dashboard' : 'pos.baru');
 });
 
 Route::get('/login', [AuthController::class, 'form'])->name('login');
@@ -38,3 +38,7 @@ require __DIR__.'/toko.php';
 require __DIR__.'/checkout.php';
 
 require __DIR__.'/transfer.php';
+
+require __DIR__.'/pengiriman.php';
+
+Route::middleware('masuk:pemilik')->get('/admin/dashboard', [\App\Http\Controllers\AdminDashboardController::class,'index'])->name('admin.dashboard');

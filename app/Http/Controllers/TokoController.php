@@ -19,8 +19,9 @@ class TokoController extends Controller {
   $path=match($aksi){'kategori'=>'/kategori','kategori-edit','kategori-hapus'=>'/kategori/'.$id,'produk'=>'/produk','edit','hapus'=>'/produk/'.$id,'varian'=>'/produk/'.$id.'/varian','varian-edit'=>'/varian/'.$id,'rekonsiliasi'=>'/varian/'.$id.'/rekonsiliasi','konten'=>'/konten',default=>abort(404)};
   $method=match($aksi){'edit','kategori-edit','varian-edit'=>'PATCH','hapus','kategori-hapus'=>'DELETE',default=>'POST'};
   $r->validate(['file_gambar'=>'nullable|image|mimes:jpg,jpeg,png,webp|max:2048']);
-  $d=$r->except('_token','file_gambar','gambar_lama');if(in_array($aksi,['produk','edit','varian-edit']))$d['aktif']=$r->boolean('aktif');
-  if($r->hasFile('file_gambar')){$upload=$api->panggil('stok','POST','/admin/katalog/gambar',['isi'=>base64_encode(file_get_contents($r->file('file_gambar')->getRealPath()))]);if($upload['status']!==201)return back()->with('galat',ApiClient::pesanGalat($upload));$d['gambar_id']=$upload['data']['id'];}
+  $d=$r->except('_token','file_gambar','gambar_lama');if($aksi==='konten'){ $r->validate(['tentang_html'=>'nullable|string|max:10000','cara_belanja_html'=>'nullable|string|max:10000']); foreach(['tentang_html','cara_belanja_html'] as $k)if(array_key_exists($k,$d))$d[$k]=\App\Support\KontenHtml::aman($d[$k]); }if(in_array($aksi,['produk','edit','varian-edit']))$d['aktif']=$r->boolean('aktif');
+  if($r->hasFile('file_gambar')){$upload=$api->panggil('stok','POST','/admin/katalog/gambar',['isi'=>base64_encode(file_get_contents($r->file('file_gambar')->getRealPath()))]);if($upload['status']!==201)return back()->with('galat',ApiClient::pesanGalat($upload));if($aksi==='konten')$d['banner_gambar']='/toko/gambar/'.$upload['data']['id'];else $d['gambar_id']=$upload['data']['id'];}
+  if($aksi==='konten' && $r->boolean('hapus_banner') && !$r->hasFile('file_gambar'))$d['banner_gambar']=null;unset($d['hapus_banner']);
   if(($d['gambar']??null)===null&&$r->filled('gambar_lama'))unset($d['gambar']);
   $hasil=$api->panggil('stok',$method,'/admin/katalog'.$path,$d);return back()->with($hasil['status']<300?'sukses':'galat',$hasil['status']<300?'Perubahan disimpan.':ApiClient::pesanGalat($hasil));
  }

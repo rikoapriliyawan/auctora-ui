@@ -1,7 +1,10 @@
 @extends('layout')
 @section('judul','Admin Katalog')
 @section('isi')
-<h1>Admin Katalog</h1><p><a href="/admin/ongkos-kirim">Ongkos kirim</a> · <a href="/toko">Lihat toko</a> · <a href="/transaksi">Transaksi lama</a></p>
+@php($bagian = request('bagian','produk'))
+<div class="admin-heading"><div><small>KELOLA TOKO</small><h1>Admin Katalog</h1></div><a class="tombol" href="/toko">Lihat toko ↗</a></div>
+<nav class="admin-tabs">@foreach(['produk'=>'Produk & Varian','kategori'=>'Kategori','konten'=>'CMS & Pengaturan'] as $key=>$label)<a class="{{ $bagian===$key?'aktif':'' }}" href="/admin?bagian={{ $key }}">{{ $label }}</a>@endforeach</nav>
+@if($bagian==='kategori')
 <div class="kartu"><h2>Kategori</h2>
 @foreach(array_merge([['id'=>null,'nama'=>'','gambar'=>null]],$data['kategori']) as $k)
 <form method="post" enctype="multipart/form-data" action="{{ $k['id']?'/admin/katalog/kategori-edit/'.$k['id']:'/admin/katalog/kategori' }}">@csrf
@@ -9,6 +12,7 @@
 <label>Nama kategori<input required name="nama" value="{{ $k['nama'] }}"></label><label>Gambar<input type="file" name="file_gambar" accept="image/jpeg,image/png,image/webp"></label><button>{{ $k['id']?'Simpan kategori':'Tambah kategori' }}</button></form>
 @if($k['id'])<form method="post" action="/admin/katalog/kategori-hapus/{{ $k['id'] }}" onsubmit="return confirm('Hapus kategori kosong?')">@csrf<button>Hapus kategori</button></form>@endif<hr>
 @endforeach</div>
+@elseif($bagian==='produk')
 @foreach(array_merge([['id'=>null,'nama'=>'','kategori_id'=>null,'deskripsi'=>'','gambar'=>'','harga_diskon'=>null,'berat_gram'=>250,'aktif'=>true]],$data['produk']) as $p)
 <div class="kartu"><h2>{{ $p['id']?$p['nama']:'Tambah produk' }}</h2><form method="post" enctype="multipart/form-data" action="{{ $p['id']?'/admin/katalog/edit/'.$p['id']:'/admin/katalog/produk' }}">@csrf<label>Nama<input required name="nama" value="{{ $p['nama'] }}"></label><label>Kategori<select name="kategori_id"><option value="">Tanpa kategori</option>@foreach($data['kategori'] as $k)<option value="{{ $k['id'] }}" @selected($p['kategori_id']===$k['id'])>{{ $k['nama'] }}</option>@endforeach</select></label><label>Deskripsi<textarea name="deskripsi">{{ $p['deskripsi'] }}</textarea></label>@if($p['gambar'])<img src="{{ $p['gambar'] }}" alt="" width="100"><input type="hidden" name="gambar_lama" value="1">@endif<label>URL gambar alternatif<input type="url" name="gambar" value="{{ str_starts_with($p['gambar']??'','/toko/gambar/')?'':$p['gambar'] }}"></label><label>Upload gambar (maks 2 MB)<input type="file" name="file_gambar" accept="image/jpeg,image/png,image/webp"></label><label>Harga diskon (kosong jika tidak ada)<input type="number" min="1" name="harga_diskon" value="{{ $p['harga_diskon'] }}"></label><label>Berat gram<input type="number" name="berat_gram" min="1" required value="{{ $p['berat_gram'] }}"></label><label><input type="checkbox" name="aktif" value="1" @checked($p['aktif'])> Aktif</label><button>Simpan produk</button></form>
 @if($p['id'])<h3>Varian Produk</h3>
@@ -78,5 +82,7 @@ Setiap varian otomatis memiliki UUID barang dan stok sendiri.
 </p>
 <button>Tambah varian</button></form><form method="post" action="/admin/katalog/hapus/{{ $p['id'] }}" onsubmit="return confirm('Nonaktifkan produk dari toko online?')">@csrf<button>Nonaktifkan produk</button></form>@endif</div>
 @endforeach
-<div class="kartu"><h2>Pengaturan dan konten</h2><form method="post" action="/admin/katalog/konten">@csrf @foreach(['brand'=>'Brand','wa'=>'Nomor WhatsApp (628...)','hero'=>'Hero','promo'=>'Banner teks promo','flash_sale'=>'Akhir flash sale (ISO 8601, +07:00)','tentang'=>'Tentang Kami','cara_belanja'=>'Cara Belanja'] as $k=>$label)<label>{{ $label }}<textarea name="{{ $k }}" rows="3">{{ $data['konten'][$k]??'' }}</textarea></label>@endforeach<button>Simpan konten</button></form></div>
+@elseif($bagian==='konten')
+@include('admin.cms')
+@else<p>Bagian tidak dikenal.</p>@endif
 @endsection

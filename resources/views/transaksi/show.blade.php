@@ -1,6 +1,9 @@
 @extends('layout')
 @section('judul', 'Detail Transaksi')
 @section('isi')
+@if(($pesanan['dibuat_oleh'] ?? '') === 'toko-online')
+<p><a class="tombol" href="{{ route('pengiriman.show',$pesanan['id']) }}">Kelola pengiriman</a></p>
+@endif
 <h1>Detail Transaksi</h1>
 <p><a href="{{ route('transaksi.index') }}">&larr; Kembali ke buku transaksi</a></p>
 
