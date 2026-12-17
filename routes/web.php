@@ -34,3 +34,5 @@ Route::middleware('masuk:pemilik')->group(function () {
 });
 
 require __DIR__.'/toko.php';
+
+require __DIR__.'/checkout.php';
