@@ -10,5 +10,18 @@ class TokoController extends Controller {
  public function ubah(Request $r,ApiClient $api){$d=$r->validate(['id'=>'required|uuid','jumlah'=>'required|integer|min:0|max:100','tambah'=>'sometimes|boolean']);$cart=session('cart_toko',[]);$id=$d['id'];$qty=$d['jumlah']+(($d['tambah']??false)?($cart[$id]??0):0);if($qty===0){unset($cart[$id]);}else{$v=null;foreach($this->data($api,'/katalog') as $p)foreach($p['varian'] as $i)if($i['id']===$id)$v=$i;if(!$v||$qty>$v['stok']||$qty>100)return response()->json(['message'=>'Stok tidak mencukupi.'],422);$cart[$id]=$qty;}session(['cart_toko'=>$cart]);return $this->cart($api);}
  public function halaman(ApiClient $api,string $slug){abort_unless(in_array($slug,['tentang','cara_belanja']),404);return view('toko.halaman',['slug'=>$slug,'konten'=>$this->data($api,'/katalog/konten')]);}
  public function admin(ApiClient $api){$r=$api->panggil('stok','GET','/admin/katalog');abort_unless($r['status']===200,503);return view('toko.admin',['data'=>$r['data']['data']]);}
- public function simpan(Request $r,ApiClient $api,string $aksi,?string $id=null){$path=match($aksi){'kategori'=>'/kategori','produk'=>'/produk','edit'=>'/produk/'.$id,'hapus'=>'/produk/'.$id,'varian'=>'/produk/'.$id.'/varian','konten'=>'/konten',default=>abort(404)};$method=match($aksi){'edit'=>'PATCH','hapus'=>'DELETE',default=>'POST'};$d=$r->except('_token');if(in_array($aksi,['produk','edit']))$d['aktif']=$r->boolean('aktif');$hasil=$api->panggil('stok',$method,'/admin/katalog'.$path,$d);return back()->with($hasil['status']<300?'sukses':'galat',$hasil['status']<300?'Perubahan disimpan.':ApiClient::pesanGalat($hasil));}
+ public function gambar(string $id){
+  try{$res=\Illuminate\Support\Facades\Http::timeout(8)->get(rtrim(config('auctora.layanan.stok'),'/').'/katalog/gambar/'.$id);}catch(\Illuminate\Http\Client\ConnectionException $e){abort(503);}
+  abort_unless($res->successful()&&in_array($res->header('Content-Type'),['image/jpeg','image/png','image/webp'],true),404);
+  return response($res->body(),200,['Content-Type'=>$res->header('Content-Type'),'X-Content-Type-Options'=>'nosniff','Cache-Control'=>'public, max-age=86400']);
+ }
+ public function simpan(Request $r,ApiClient $api,string $aksi,?string $id=null){
+  $path=match($aksi){'kategori'=>'/kategori','kategori-edit','kategori-hapus'=>'/kategori/'.$id,'produk'=>'/produk','edit','hapus'=>'/produk/'.$id,'varian'=>'/produk/'.$id.'/varian','varian-edit'=>'/varian/'.$id,'rekonsiliasi'=>'/varian/'.$id.'/rekonsiliasi','konten'=>'/konten',default=>abort(404)};
+  $method=match($aksi){'edit','kategori-edit','varian-edit'=>'PATCH','hapus','kategori-hapus'=>'DELETE',default=>'POST'};
+  $r->validate(['file_gambar'=>'nullable|image|mimes:jpg,jpeg,png,webp|max:2048']);
+  $d=$r->except('_token','file_gambar','gambar_lama');if(in_array($aksi,['produk','edit','varian-edit']))$d['aktif']=$r->boolean('aktif');
+  if($r->hasFile('file_gambar')){$upload=$api->panggil('stok','POST','/admin/katalog/gambar',['isi'=>base64_encode(file_get_contents($r->file('file_gambar')->getRealPath()))]);if($upload['status']!==201)return back()->with('galat',ApiClient::pesanGalat($upload));$d['gambar_id']=$upload['data']['id'];}
+  if(($d['gambar']??null)===null&&$r->filled('gambar_lama'))unset($d['gambar']);
+  $hasil=$api->panggil('stok',$method,'/admin/katalog'.$path,$d);return back()->with($hasil['status']<300?'sukses':'galat',$hasil['status']<300?'Perubahan disimpan.':ApiClient::pesanGalat($hasil));
+ }
 }
