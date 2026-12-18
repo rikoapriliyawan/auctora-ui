@@ -13,6 +13,7 @@ a{color:inherit;text-decoration:none}
 header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
 .bar{max-width:1100px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .logo{font-weight:700;letter-spacing:.08em;font-size:1.15rem}
+.nav{display:flex;flex-wrap:wrap;justify-content:flex-end}
 .nav a{margin-left:18px;font-size:.95rem}
 .badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:99px;background:var(--aksen);color:#fff;font-size:.75rem;text-align:center;margin-left:4px}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 90px}
@@ -71,6 +72,8 @@ button{font:inherit;cursor:pointer}
   <nav class="nav">
     <a href="{{ route('toko') }}">Katalog</a>
     <a href="/lacak">Lacak Pesanan</a>
+    <a href="/cara-belanja">Cara Belanja</a>
+    <a href="/tentang-kami">Tentang Kami</a>
     <a href="{{ route('keranjang') }}">Keranjang<span class="badge" id="badge">0</span></a>
   </nav>
 </div></header>

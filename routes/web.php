@@ -84,3 +84,11 @@ Route::middleware('masuk:pemilik')->prefix('admin')->name('admin.')->group(funct
     Route::post('/rekening/{id}', [$pen, 'rekeningPerbarui'])->whereUuid('id')->name('rekening.perbarui');
     Route::delete('/rekening/{id}', [$pen, 'rekeningHapus'])->whereUuid('id')->name('rekening.hapus');
 });
+
+// Halaman toko (publik) dan editor halaman (pemilik)
+Route::get('/tentang-kami', [\App\Http\Controllers\HalamanController::class, 'tampil'])->defaults('slug', 'tentang-kami')->name('tentang');
+Route::get('/cara-belanja', [\App\Http\Controllers\HalamanController::class, 'tampil'])->defaults('slug', 'cara-belanja')->name('cara');
+Route::middleware('masuk:pemilik')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/halaman/{slug}', [\App\Http\Controllers\AdminHalamanController::class, 'form'])->whereIn('slug', ['tentang-kami', 'cara-belanja'])->name('halaman');
+    Route::post('/halaman/{slug}', [\App\Http\Controllers\AdminHalamanController::class, 'simpan'])->whereIn('slug', ['tentang-kami', 'cara-belanja'])->name('halaman.simpan');
+});

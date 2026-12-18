@@ -69,6 +69,8 @@ label.fl{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px}
   @foreach($menu as [$rute, $teks])
     <a href="{{ route($rute) }}" class="{{ request()->routeIs($rute.'*') ? 'on' : '' }}">{{ $teks }}</a>
   @endforeach
+  <a href="{{ route('admin.halaman', 'tentang-kami') }}" class="{{ request()->is('admin/halaman/tentang-kami') ? 'on' : '' }}">Tentang Kami</a>
+  <a href="{{ route('admin.halaman', 'cara-belanja') }}" class="{{ request()->is('admin/halaman/cara-belanja') ? 'on' : '' }}">Cara Belanja</a>
   <div class="sp"></div>
   <a href="/toko" target="_blank">Lihat toko</a>
   <a href="/transaksi">Transaksi POS</a>
