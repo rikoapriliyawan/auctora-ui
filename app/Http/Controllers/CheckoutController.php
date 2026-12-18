@@ -56,7 +56,7 @@ class CheckoutController extends Controller
             'kode_pos' => 'nullable|digits_between:4,10',
             'kurir' => 'required|string|max:60',
             'catatan' => 'nullable|string|max:200',
-            'metode_bayar' => 'required|in:transfer_bank',
+            'metode_bayar' => 'required|in:transfer_bank,midtrans',
         ]);
 
         $items = array_values(array_map(fn ($i) => ['varian_id' => $i['varian_id'], 'qty' => $i['qty']], $keranjang));

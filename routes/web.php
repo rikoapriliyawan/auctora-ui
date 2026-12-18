@@ -47,3 +47,7 @@ Route::get('/checkout/ongkir', [\App\Http\Controllers\CheckoutController::class,
 Route::post('/checkout', [\App\Http\Controllers\CheckoutController::class, 'simpan'])->name('checkout.simpan');
 Route::get('/checkout/selesai/{kode}', [\App\Http\Controllers\CheckoutController::class, 'selesai'])->where('kode', '[A-Za-z0-9-]+')->name('checkout.selesai');
 Route::get('/lacak', [\App\Http\Controllers\LacakController::class, 'index'])->name('lacak');
+
+// Midtrans (publik, diverifikasi lewat sesi pesanan terakhir)
+Route::post('/checkout/midtrans/token', [\App\Http\Controllers\MidtransController::class, 'token'])->name('midtrans.token');
+Route::post('/checkout/midtrans/sinkron', [\App\Http\Controllers\MidtransController::class, 'sinkron'])->name('midtrans.sinkron');

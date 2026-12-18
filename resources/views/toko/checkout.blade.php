@@ -38,7 +38,7 @@
     <div class="panel opsi-bayar" style="margin-top:16px">
       <h2>Pembayaran</h2>
       <label><span><input type="radio" name="metode_bayar" value="transfer_bank" checked> Transfer Bank<br><span class="kecil">Konfirmasi lewat WhatsApp setelah transfer</span></span></label>
-      <label style="opacity:.5"><span><input type="radio" disabled> Midtrans (kartu, VA, GoPay, Alfamart)<br><span class="kecil">Segera hadir</span></span></label>
+      <label><span><input type="radio" name="metode_bayar" value="midtrans"> Midtrans (kartu kredit, Virtual Account, GoPay, Alfamart)<br><span class="kecil">Bayar lewat popup, status diperbarui otomatis</span></span></label>
     </div>
   </div>
 
