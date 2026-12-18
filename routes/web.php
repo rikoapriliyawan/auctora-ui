@@ -51,3 +51,36 @@ Route::get('/lacak', [\App\Http\Controllers\LacakController::class, 'index'])->n
 // Midtrans (publik, diverifikasi lewat sesi pesanan terakhir)
 Route::post('/checkout/midtrans/token', [\App\Http\Controllers\MidtransController::class, 'token'])->name('midtrans.token');
 Route::post('/checkout/midtrans/sinkron', [\App\Http\Controllers\MidtransController::class, 'sinkron'])->name('midtrans.sinkron');
+
+// Admin pemilik
+Route::middleware('masuk:pemilik')->prefix('admin')->name('admin.')->group(function () {
+    $pes = \App\Http\Controllers\AdminPesananController::class;
+    $prd = \App\Http\Controllers\AdminProdukController::class;
+    $pen = \App\Http\Controllers\AdminPengaturanController::class;
+
+    Route::get('/', fn () => redirect()->route('admin.pesanan'))->name('beranda');
+
+    Route::get('/pesanan', [$pes, 'index'])->name('pesanan');
+    Route::post('/pesanan/{id}/status', [$pes, 'status'])->whereUuid('id')->name('pesanan.status');
+
+    Route::get('/produk', [$prd, 'index'])->name('produk');
+    Route::get('/produk/baru', [$prd, 'baru'])->name('produk.baru');
+    Route::post('/produk', [$prd, 'simpan'])->name('produk.simpan');
+    Route::get('/produk/{id}/ubah', [$prd, 'ubah'])->whereUuid('id')->name('produk.ubah');
+    Route::post('/produk/{id}', [$prd, 'perbarui'])->whereUuid('id')->name('produk.perbarui');
+    Route::delete('/produk/{id}', [$prd, 'hapus'])->whereUuid('id')->name('produk.hapus');
+
+    Route::get('/kategori', [$prd, 'kategori'])->name('kategori');
+    Route::post('/kategori', [$prd, 'kategoriSimpan'])->name('kategori.simpan');
+    Route::post('/kategori/{id}', [$prd, 'kategoriPerbarui'])->whereUuid('id')->name('kategori.perbarui');
+    Route::delete('/kategori/{id}', [$prd, 'kategoriHapus'])->whereUuid('id')->name('kategori.hapus');
+
+    Route::get('/tarif', [$pen, 'tarif'])->name('tarif');
+    Route::post('/tarif', [$pen, 'tarifSimpan'])->name('tarif.simpan');
+    Route::delete('/tarif/{id}', [$pen, 'tarifHapus'])->whereUuid('id')->name('tarif.hapus');
+
+    Route::get('/rekening', [$pen, 'rekening'])->name('rekening');
+    Route::post('/rekening', [$pen, 'rekeningSimpan'])->name('rekening.simpan');
+    Route::post('/rekening/{id}', [$pen, 'rekeningPerbarui'])->whereUuid('id')->name('rekening.perbarui');
+    Route::delete('/rekening/{id}', [$pen, 'rekeningHapus'])->whereUuid('id')->name('rekening.hapus');
+});
