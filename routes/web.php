@@ -32,3 +32,18 @@ Route::middleware('masuk:pemilik')->group(function () {
     Route::get('/stok', [StokController::class, 'index'])->name('stok.index');
     Route::post('/stok/{id}', [StokController::class, 'update'])->whereUuid('id')->name('stok.update');
 });
+
+// Toko publik (tanpa login) + keranjang AJAX
+Route::get('/toko', [\App\Http\Controllers\TokoController::class, 'index'])->name('toko');
+Route::get('/keranjang', [\App\Http\Controllers\KeranjangController::class, 'index'])->name('keranjang');
+Route::get('/keranjang/ringkas', [\App\Http\Controllers\KeranjangController::class, 'ringkas'])->name('keranjang.ringkas');
+Route::post('/keranjang', [\App\Http\Controllers\KeranjangController::class, 'tambah'])->name('keranjang.tambah');
+Route::patch('/keranjang/{kunci}', [\App\Http\Controllers\KeranjangController::class, 'ubah'])->whereUuid('kunci')->name('keranjang.ubah');
+Route::delete('/keranjang/{kunci}', [\App\Http\Controllers\KeranjangController::class, 'hapus'])->whereUuid('kunci')->name('keranjang.hapus');
+
+// Checkout dan lacak pesanan (publik)
+Route::get('/checkout', [\App\Http\Controllers\CheckoutController::class, 'form'])->name('checkout');
+Route::get('/checkout/ongkir', [\App\Http\Controllers\CheckoutController::class, 'ongkir'])->name('checkout.ongkir');
+Route::post('/checkout', [\App\Http\Controllers\CheckoutController::class, 'simpan'])->name('checkout.simpan');
+Route::get('/checkout/selesai/{kode}', [\App\Http\Controllers\CheckoutController::class, 'selesai'])->where('kode', '[A-Za-z0-9-]+')->name('checkout.selesai');
+Route::get('/lacak', [\App\Http\Controllers\LacakController::class, 'index'])->name('lacak');
