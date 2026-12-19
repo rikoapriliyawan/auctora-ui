@@ -64,7 +64,7 @@ label.fl{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px}
 <aside>
   <div class="logo">AUCTORA<br><small style="font-weight:400;letter-spacing:0">Admin</small></div>
   @php
-    $menu = [['admin.pesanan', 'Pesanan'], ['admin.produk', 'Produk'], ['admin.kategori', 'Kategori'], ['admin.tarif', 'Ongkos Kirim'], ['admin.rekening', 'Rekening Bank']];
+    $menu = [['admin.dasbor', 'Dasbor'], ['admin.pesanan', 'Pesanan'], ['admin.produk', 'Produk'], ['admin.kategori', 'Kategori'], ['admin.tarif', 'Ongkos Kirim'], ['admin.rekening', 'Rekening Bank']];
   @endphp
   @foreach($menu as [$rute, $teks])
     <a href="{{ route($rute) }}" class="{{ request()->routeIs($rute.'*') ? 'on' : '' }}">{{ $teks }}</a>

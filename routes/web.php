@@ -13,7 +13,7 @@ Route::get('/', function () {
         return redirect()->route('login');
     }
 
-    return redirect()->route($pengguna['role'] === 'pemilik' ? 'admin.pesanan' : 'pos.baru');
+    return redirect()->route($pengguna['role'] === 'pemilik' ? 'admin.dasbor' : 'pos.baru');
 });
 
 Route::get('/login', [AuthController::class, 'form'])->name('login');
@@ -58,7 +58,7 @@ Route::middleware('masuk:pemilik')->prefix('admin')->name('admin.')->group(funct
     $prd = \App\Http\Controllers\AdminProdukController::class;
     $pen = \App\Http\Controllers\AdminPengaturanController::class;
 
-    Route::get('/', fn () => redirect()->route('admin.pesanan'))->name('beranda');
+    Route::get('/', fn () => redirect()->route('admin.dasbor'))->name('beranda');
 
     Route::get('/pesanan', [$pes, 'index'])->name('pesanan');
     Route::post('/pesanan/{id}/status', [$pes, 'status'])->whereUuid('id')->name('pesanan.status');
@@ -97,4 +97,10 @@ Route::middleware('masuk:pemilik')->prefix('admin')->name('admin.')->group(funct
 Route::middleware('masuk:pemilik')->prefix('admin')->name('admin.')->group(function () {
     Route::post('/produk/{id}/galeri', [\App\Http\Controllers\AdminGaleriController::class, 'simpan'])->whereUuid('id')->name('galeri.simpan');
     Route::delete('/produk/{id}/galeri/{gid}', [\App\Http\Controllers\AdminGaleriController::class, 'hapus'])->whereUuid(['id', 'gid'])->name('galeri.hapus');
+});
+
+// Dasbor admin dan urutan foto produk (pemilik)
+Route::middleware('masuk:pemilik')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dasbor', [\App\Http\Controllers\AdminDasborController::class, 'index'])->name('dasbor');
+    Route::post('/produk/{id}/galeri/{gid}/pindah', [\App\Http\Controllers\AdminGaleriController::class, 'pindah'])->whereUuid(['id', 'gid'])->name('galeri.pindah');
 });

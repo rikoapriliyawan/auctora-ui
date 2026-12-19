@@ -36,4 +36,15 @@ class AdminGaleriController extends Controller
             $r['status'] === 200 ? 'Foto dihapus.' : ApiClient::pesanGalat($r)
         );
     }
+
+    public function pindah(Request $request, string $id, string $gid, AdminApi $api)
+    {
+        $d = $request->validate(['arah' => 'required|in:awal,naik,turun']);
+        $r = $api->panggil('stok', 'POST', '/admin/produk/'.$id.'/galeri/'.$gid.'/pindah', ['arah' => $d['arah']]);
+
+        return redirect()->route('admin.produk.ubah', $id)->with(
+            $r['status'] === 200 ? 'ok' : 'galat',
+            $r['status'] === 200 ? 'Urutan foto diperbarui.' : ApiClient::pesanGalat($r)
+        );
+    }
 }

@@ -42,6 +42,9 @@
         @csrf
         <input type="hidden" name="status" value="{{ $s }}">
         <div><input class="in" name="catatan" maxlength="200" placeholder="Catatan (opsional), misalnya nomor resi"></div>
+        @if($s === 'dikirim')
+        <div><input class="in" name="resi" required maxlength="40" placeholder="Nomor resi (wajib)"></div>
+        @endif
         <button type="submit" class="btn {{ $s === 'dibatalkan' ? 'merah' : '' }}" @if($s === 'dibatalkan') onclick="return confirm('Batalkan pesanan ini? Stok akan dikembalikan.')" @endif>{{ $teksAksi[$s] ?? $s }}</button>
       </form>
       @endforeach

@@ -29,7 +29,7 @@ class AdminPesananController extends Controller
 
     public function status(Request $request, string $id, AdminApi $api)
     {
-        $d = $request->validate(['status' => 'required|string|max:30', 'catatan' => 'nullable|string|max:200']);
+        $d = $request->validate(['status' => 'required|string|max:30', 'catatan' => 'nullable|string|max:200', 'resi' => 'nullable|string|max:40']);
         $r = $api->panggil('pesanan', 'PATCH', '/toko/admin/pesanan/'.$id.'/status', array_filter($d, fn ($v) => $v !== null));
 
         if ($r['status'] !== 200) {

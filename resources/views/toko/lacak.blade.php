@@ -27,6 +27,9 @@
       </div>
       <div class="kecil" style="margin:6px 0">{{ $ringkasItem }}</div>
       <div>Total: <b>Rp {{ number_format($o['total'], 0, ',', '.') }}</b> · {{ $o['kurir'] }} ke {{ $o['kota'] }}</div>
+      @if(! empty($o['resi']))
+      <div>Resi: <b>{{ $o['resi'] }}</b></div>
+      @endif
       <ul class="tl">
         @foreach($o['timeline'] as $t)
           @php
