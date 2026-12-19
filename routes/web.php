@@ -104,3 +104,6 @@ Route::middleware('masuk:pemilik')->prefix('admin')->name('admin.')->group(funct
     Route::get('/dasbor', [\App\Http\Controllers\AdminDasborController::class, 'index'])->name('dasbor');
     Route::post('/produk/{id}/galeri/{gid}/pindah', [\App\Http\Controllers\AdminGaleriController::class, 'pindah'])->whereUuid(['id', 'gid'])->name('galeri.pindah');
 });
+
+// Halaman detail produk (publik)
+Route::get('/produk/{id}', [\App\Http\Controllers\TokoController::class, 'detail'])->whereUuid('id')->name('produk');
