@@ -13,7 +13,7 @@ Route::get('/', function () {
         return redirect()->route('login');
     }
 
-    return redirect()->route($pengguna['role'] === 'pemilik' ? 'transaksi.index' : 'pos.baru');
+    return redirect()->route($pengguna['role'] === 'pemilik' ? 'admin.pesanan' : 'pos.baru');
 });
 
 Route::get('/login', [AuthController::class, 'form'])->name('login');
@@ -91,4 +91,10 @@ Route::get('/cara-belanja', [\App\Http\Controllers\HalamanController::class, 'ta
 Route::middleware('masuk:pemilik')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/halaman/{slug}', [\App\Http\Controllers\AdminHalamanController::class, 'form'])->whereIn('slug', ['tentang-kami', 'cara-belanja'])->name('halaman');
     Route::post('/halaman/{slug}', [\App\Http\Controllers\AdminHalamanController::class, 'simpan'])->whereIn('slug', ['tentang-kami', 'cara-belanja'])->name('halaman.simpan');
+});
+
+// Galeri foto produk (pemilik)
+Route::middleware('masuk:pemilik')->prefix('admin')->name('admin.')->group(function () {
+    Route::post('/produk/{id}/galeri', [\App\Http\Controllers\AdminGaleriController::class, 'simpan'])->whereUuid('id')->name('galeri.simpan');
+    Route::delete('/produk/{id}/galeri/{gid}', [\App\Http\Controllers\AdminGaleriController::class, 'hapus'])->whereUuid(['id', 'gid'])->name('galeri.hapus');
 });

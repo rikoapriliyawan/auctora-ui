@@ -58,6 +58,11 @@
 
   <button type="submit" class="btn">{{ $edit ? 'Simpan Perubahan' : 'Simpan Produk' }}</button>
 </form>
+@if($edit)
+@include('admin._galeri')
+@else
+<p class="kecil" style="margin-top:14px">Simpan produk dan variannya dulu. Setelah itu buka Ubah untuk menambahkan foto per warna.</p>
+@endif
 
 <div class="overlay" id="modal" hidden>
   <div class="kotak">
